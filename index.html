@@ -32,7 +32,7 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #count span{display:grid;place-items:center;width:min(70vw,340px);aspect-ratio:1;border-radius:50%;background:rgba(200,16,46,.88);border:8px solid #fff;font:800 min(46vw,230px)/1 Fraunces,Georgia,serif;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .9s ease-out}
 @keyframes pop{from{transform:scale(1.25)}to{transform:scale(1)}}
 #which{position:absolute;top:calc(env(safe-area-inset-top) + 26px);left:0;right:0;text-align:center;font:800 clamp(26px,7vw,40px)/1 Fraunces,Georgia,serif;text-shadow:0 2px 12px rgba(0,0,0,.7);pointer-events:none}
-#still{object-fit:contain;background:#111;padding:16px 16px 430px}
+#still{object-fit:contain;background:#111;padding:16px 16px 470px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 #flash.on{opacity:1;transition:none}
 .bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;align-items:center;justify-content:center;gap:28px}
@@ -68,6 +68,7 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mail .send:disabled{opacity:.6}
 #mailmsg{min-height:22px;margin:6px 0 10px;font-size:15px;color:#333}
 #mailmsg.err{color:#b00020}
+.later{text-align:center;font-size:15px;color:#444;margin:0 0 12px}
 .again{background:#eee;color:#111}
 #msg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);max-width:86vw;background:rgba(0,0,0,.8);padding:18px 22px;border-radius:14px;text-align:center;display:none}
 #start{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);text-align:center;padding:24px}
@@ -110,6 +111,7 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       </div>
       <p id="mailmsg" aria-live="polite"></p>
     </form>
+    <p class="later">Skipping this? No problem. We'll share everyone's photos after the party.</p>
     <div class="btns"><button class="again" id="again">Take another</button></div>
   </div>
   <div id="msg"></div>
