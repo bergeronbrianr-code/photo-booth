@@ -19,7 +19,7 @@
    LAYOUT: full-bleed camera, controls pinned to the bottom, review sheet slides up */
 :root{--red:#c8102e;--ink:#fff;--bg:#111}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #stage{position:fixed;inset:0}
 video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
@@ -135,8 +135,13 @@ async function startCam(){
 async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();if(!stream||!stream.active)startCam()}});
 
+// Swallow Android back swipes: keep a spare history entry and re-add it whenever Back uses it up
+const guard=()=>{try{history.pushState({booth:1},'',location.href)}catch(e){}};
+addEventListener('popstate',()=>{guard();if(document.activeElement)document.activeElement.blur()});
+document.addEventListener('pointerdown',()=>{if(!history.state||!history.state.booth)guard()},true);
+
 $('go').onclick=async()=>{
-  $('start').remove();keepAwake();startCam();
+  guard();guard();$('start').remove();keepAwake();startCam();
 };
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -198,6 +203,7 @@ function strip(shots){
   return c;
 }
 $('shoot').onclick=async()=>{
+  guard();
   if(busy||!stream)return;busy=true;$('hint').style.visibility='hidden';$('bar').style.visibility='hidden';$('picks').style.visibility='hidden';
   beep(1,.01);
   const shots=[];
