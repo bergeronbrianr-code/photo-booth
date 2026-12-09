@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly, zero-instruction kiosk — a stranger gets it in one glance
@@ -31,7 +32,7 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #count span{display:grid;place-items:center;width:min(70vw,340px);aspect-ratio:1;border-radius:50%;background:rgba(200,16,46,.88);border:8px solid #fff;font:800 min(46vw,230px)/1 Fraunces,Georgia,serif;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pop .9s ease-out}
 @keyframes pop{from{transform:scale(1.25)}to{transform:scale(1)}}
 #which{position:absolute;top:calc(env(safe-area-inset-top) + 26px);left:0;right:0;text-align:center;font:800 clamp(26px,7vw,40px)/1 Fraunces,Georgia,serif;text-shadow:0 2px 12px rgba(0,0,0,.7);pointer-events:none}
-#still{object-fit:contain;background:#111;padding:20px 20px 45vh}
+#still{object-fit:contain;background:#111;padding:16px 16px 430px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 #flash.on{opacity:1;transition:none}
 .bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;align-items:center;justify-content:center;gap:28px}
@@ -55,6 +56,18 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .btns button{min-height:58px;border-radius:14px;border:0;font:700 19px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
 .btns svg{width:24px;height:24px}
 .send{background:var(--red);color:#fff}
+.qrrow{display:flex;align-items:center;gap:16px;margin:14px 0 16px}
+#qr{flex:none;width:148px;height:148px;display:grid;place-items:center;background:#f2f2f2;border-radius:12px;font-size:13px;color:#666;text-align:center;padding:8px}
+#qr img{width:100%;height:100%;image-rendering:pixelated}
+.qrrow p{font-size:16px;color:#333}.qrrow b{display:block;font-size:18px;color:#111;margin-bottom:4px}
+#mail label{display:block;font-weight:700;margin-bottom:6px}
+.mailrow{display:flex;gap:8px}
+#email{flex:1;min-height:56px;border:2px solid #ccc;border-radius:12px;padding:0 14px;font:16px Inter,system-ui,sans-serif;color:#111;background:#fff}
+#email:focus{outline:none;border-color:var(--red)}
+#mail .send{min-height:56px;padding:0 22px;border:0;border-radius:12px;font:700 18px Inter,system-ui,sans-serif}
+#mail .send:disabled{opacity:.6}
+#mailmsg{min-height:22px;margin:6px 0 10px;font-size:15px;color:#333}
+#mailmsg.err{color:#b00020}
 .again{background:#eee;color:#111}
 #msg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);max-width:86vw;background:rgba(0,0,0,.8);padding:18px 22px;border-radius:14px;text-align:center;display:none}
 #start{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);text-align:center;padding:24px}
@@ -85,11 +98,19 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
   <div id="sheet" role="dialog" aria-label="Your photo">
     <h2>Looking good!</h2>
-    <p id="saved">Saved to this phone.</p>
-    <div class="btns">
-      <button class="send" id="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Text or email it to me</button>
-      <button class="again" id="again">Take another</button>
+    <div class="qrrow">
+      <div id="qr" aria-label="QR code for your photo"><span>Getting your code…</span></div>
+      <p><b>Save it to your phone</b>Point your phone's camera at this code.</p>
     </div>
+    <form id="mail" autocomplete="off">
+      <label for="email">Or email it to yourself</label>
+      <div class="mailrow">
+        <input id="email" type="email" inputmode="email" placeholder="you@example.com" autocapitalize="off" spellcheck="false">
+        <button class="send" id="send" type="submit">Send</button>
+      </div>
+      <p id="mailmsg" aria-live="polite"></p>
+    </form>
+    <div class="btns"><button class="again" id="again">Take another</button></div>
   </div>
   <div id="msg"></div>
   <div id="start"><div><h1>Photo Booth</h1><button id="go">Start</button><p>Tip: pin this screen (Settings → Security → App pinning) so guests stay in the booth.</p></div></div>
@@ -191,7 +212,8 @@ $('shoot').onclick=async()=>{
   blob=await new Promise(r=>strip(shots).toBlob(r,'image/jpeg',.9));
   still.src=URL.createObjectURL(blob);still.style.display='block';cam.style.visibility='hidden';
   save();sheet.classList.add('open');
-  idle=setTimeout(reset,60000);
+  upload=uploadStrip(blob);upload.catch(()=>{if(API)qrText("No internet right now. The photo is still saved on this phone.")});
+  poke();
 };
 
 function fname(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `booth-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`}
@@ -199,16 +221,52 @@ function save(){
   const a=document.createElement('a');a.href=still.src;a.download=fname();document.body.appendChild(a);a.click();a.remove();
 }
 
-$('send').onclick=async()=>{
-  clearTimeout(idle);idle=setTimeout(reset,60000);
-  const file=new File([blob],fname(),{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'Photo Booth',text:'From the photo booth!'})}catch(e){}
-  }else say('Sharing is not supported in this browser. Open this page in Chrome.',5000);
+// ---- Drive upload, QR code and email (Google Apps Script backend) ----
+const API='';               // paste the Apps Script web app URL here
+const KEY='bhp2026-booth';  // must match KEY in Code.gs
+let upload=null;
+const poke=()=>{clearTimeout(idle);idle=setTimeout(reset,90000)};
+['pointerdown','keydown','input'].forEach(ev=>sheet.addEventListener(ev,poke));
+
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:KEY})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j;
+}
+function qrText(t){$('qr').innerHTML='';const s=document.createElement('span');s.textContent=t;$('qr').appendChild(s)}
+async function uploadStrip(b){
+  qrText('Getting your code…');
+  if(!API){qrText('Not set up yet');throw new Error('no api')}
+  const image=await toB64(b);
+  for(let tries=0;tries<2;tries++){
+    try{
+      const j=await call({action:'upload',image,name:fname()});
+      if(blob!==b)return j; // guest already moved on
+      const q=qrcode(0,'M');q.addData(j.url);q.make();
+      const img=new Image();img.alt='QR code for your photo';img.src=q.createDataURL(8,2);
+      $('qr').innerHTML='';$('qr').appendChild(img);
+      return j;
+    }catch(e){if(tries)throw e;await wait(1500)}
+  }
+}
+const mailmsg=(t,err)=>{$('mailmsg').textContent=t;$('mailmsg').classList.toggle('err',!!err)};
+$('mail').onsubmit=async e=>{
+  e.preventDefault();poke();
+  const to=$('email').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){mailmsg('That email doesn’t look right. Check it and try again.',true);return}
+  const btn=$('send');btn.disabled=true;btn.textContent='Sending…';mailmsg('');
+  try{
+    let up;try{up=await upload}catch(_){upload=uploadStrip(blob);up=await upload}
+    await call({action:'email',id:up.id,email:to});
+    mailmsg(`Sent to ${to}. Add another email to send it again.`);$('email').value='';
+  }catch(err){
+    mailmsg(String(err.message).includes('bad email')?'That email doesn’t look right.':'Couldn’t send it. Check the Wi-Fi and try again.',true);
+  }finally{btn.disabled=false;btn.textContent='Send'}
 };
 
 function reset(){
   clearTimeout(idle);sheet.classList.remove('open');
+  $('email').value='';$('email').blur();mailmsg('');qrText('Getting your code…');upload=null;
   if(still.src)URL.revokeObjectURL(still.src);
   still.style.display='none';cam.style.visibility='visible';
   $('hint').style.visibility='visible';$('bar').style.visibility='visible';$('picks').style.visibility='visible';busy=false;blob=null;
