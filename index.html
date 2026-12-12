@@ -132,7 +132,7 @@ video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
     <div class="btns"><button class="again" id="again">Take another</button></div>
   </div>
   <div id="msg"></div>
-  <div id="start"><div><p class="host">Brian Bergeron</p><p class="event">2026 Holiday Party</p><h1>Photo Booth</h1><button id="go">Start</button><p>Hold the phone sideways so the whole group fits.</p><p class="ver">Version 11</p></div></div>
+  <div id="start"><div><p class="host">Brian Bergeron</p><p class="event">2026 Holiday Party</p><h1>Photo Booth</h1><button id="go">Start</button><p>Hold the phone sideways so the whole group fits.</p><p class="ver">Version 12</p></div></div>
 </div>
 <script>
 {
@@ -238,8 +238,9 @@ $('shoot').onclick=async()=>{
   $('which').textContent='';
   blob=await new Promise(r=>strip(shots).toBlob(r,'image/jpeg',.9));
   still.src=URL.createObjectURL(blob);still.style.display='block';cam.style.visibility='hidden';
-  save();sheet.classList.add('open');
-  upload=uploadStrip(blob);upload.catch(()=>{if(API)qrText("No internet right now. The photo is still saved on this phone.")});
+  sheet.classList.add('open');
+  // strips go to Drive; only fall back to saving on the phone if the upload fails
+  upload=uploadStrip(blob);upload.catch(()=>{save();if(API)qrText("No internet right now. The photo is still saved on this phone.")});
   poke();
 };
 
