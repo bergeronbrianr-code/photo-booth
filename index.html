@@ -21,8 +21,10 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #stage{position:fixed;inset:0}
-video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mirror{transform:scaleX(-1)}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* preview shows the same centered square the photo keeps, instead of cropping to fill a tall screen */
+video{position:absolute;left:50%;top:50%;width:min(100vw,100vh);height:min(100vw,100vh);transform:translate(-50%,-50%);object-fit:cover}
+video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
 #still{display:none}
 .curtain{position:absolute;inset:0;pointer-events:none;border:clamp(10px,3vw,18px) solid var(--red);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
 .top{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;pointer-events:none}
@@ -116,7 +118,7 @@ video,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <div class="btns"><button class="again" id="again">Take another</button></div>
   </div>
   <div id="msg"></div>
-  <div id="start"><div><h1>Photo Booth</h1><button id="go">Start</button><p class="ver">Version 6</p></div></div>
+  <div id="start"><div><h1>Photo Booth</h1><button id="go">Start</button><p class="ver">Version 7</p></div></div>
 </div>
 <script>
 {
@@ -131,6 +133,8 @@ async function startCam(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});
     cam.srcObject=stream;cam.classList.toggle('mirror',facing==='user');
+    // open at the widest zoom the camera allows
+    try{const t=stream.getVideoTracks()[0],z=t.getCapabilities&&t.getCapabilities().zoom;if(z)await t.applyConstraints({advanced:[{zoom:z.min}]})}catch(e){}
   }catch(e){say('Camera not available. Allow camera access for this page in Chrome settings.',6000)}
 }
 async function keepAwake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
