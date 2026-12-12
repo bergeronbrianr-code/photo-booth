@@ -16,15 +16,15 @@
    IDEA: a curtained photo booth; the screen is the mirror, one big button
    PICTURE: live camera filling the screen, red curtain frame, giant shutter
    COLOUR and TYPE: curtain red #c8102e, near-black, white; Fraunces display + Inter
-   LAYOUT: phone held sideways; 4:3 camera in the middle, themes on the left,
+   LAYOUT: phone held sideways; 16:9 camera in the middle, themes on the left,
    shutter on the right, review panel slides in from the right */
 :root{--red:#c8102e;--ink:#fff;--bg:#111}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #stage{position:fixed;inset:0}
 #still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* preview shows the same centered 4:3 frame the photo keeps */
-video{position:absolute;left:50%;top:50%;width:min(100vw,100vh*4/3);height:min(100vh,100vw*3/4);transform:translate(-50%,-50%);object-fit:cover}
+/* preview shows the same centered 16:9 frame the photo keeps */
+video{position:absolute;left:50%;top:50%;width:min(100vw,100vh*16/9);height:min(100vh,100vw*9/16);transform:translate(-50%,-50%);object-fit:cover}
 video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
 #still{display:none}
 .curtain{position:absolute;inset:0;pointer-events:none;border:clamp(10px,3vw,18px) solid var(--red);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
@@ -38,15 +38,15 @@ video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
 #still{object-fit:contain;background:#111;padding:12px calc(min(440px,58vw) + 12px) 12px 12px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 #flash.on{opacity:1;transition:none}
-.bar{position:absolute;top:50%;right:calc(env(safe-area-inset-right) + 32px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
-.picks{position:absolute;top:50%;left:calc(env(safe-area-inset-left) + 24px);transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
-.pick{width:110px;min-height:min(84px,24vh);border-radius:14px;border:3px solid transparent;background:rgba(0,0,0,.55);color:#fff;font:700 14px Inter,system-ui,sans-serif;display:grid;justify-items:center;align-content:center;gap:6px;padding:8px 4px;cursor:pointer}
+.bar{position:absolute;top:50%;right:calc(env(safe-area-inset-right) + 30px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.picks{position:absolute;top:50%;left:calc(env(safe-area-inset-left) + 22px);transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.pick{width:84px;min-height:min(78px,24vh);border-radius:14px;border:3px solid transparent;background:rgba(0,0,0,.55);color:#fff;font:700 12px/1.15 Inter,system-ui,sans-serif;text-align:center;display:grid;justify-items:center;align-content:center;gap:5px;padding:6px 4px;cursor:pointer}
 .pick i{width:min(40px,9vh);height:min(40px,9vh);border-radius:50%;border:2px solid #fff}
 .pick[aria-pressed=true]{border-color:#fff;background:rgba(0,0,0,.8)}
 .sw-candy{background:repeating-linear-gradient(45deg,#c8102e 0 7px,#fff 7px 14px)}
 .sw-ever{background:radial-gradient(circle at 30% 35%,#ffd23f 0 4px,transparent 5px),radial-gradient(circle at 68% 60%,#ff4d6d 0 4px,transparent 5px),radial-gradient(circle at 40% 75%,#4cc9f0 0 4px,transparent 5px),#0f5132}
 .sw-snow{background:radial-gradient(circle at 30% 35%,#fff 0 3px,transparent 4px),radial-gradient(circle at 70% 55%,#fff 0 3px,transparent 4px),radial-gradient(circle at 45% 78%,#fff 0 2px,transparent 3px),#14213d}
-#shoot{width:96px;height:96px;border-radius:50%;border:6px solid #fff;background:var(--red);box-shadow:0 0 0 4px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.5);cursor:pointer}
+#shoot{width:min(96px,22vh);height:min(96px,22vh);border-radius:50%;border:6px solid #fff;background:var(--red);box-shadow:0 0 0 4px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.5);cursor:pointer}
 #shoot:active{transform:scale(.94)}
 .small{width:56px;height:56px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer}
 .small svg{width:28px;height:28px}
@@ -83,7 +83,8 @@ video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
 @media (orientation:portrait){
   .bar{top:auto;transform:none;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);flex-direction:row;gap:28px}
   .picks{top:auto;transform:none;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 146px);flex-direction:row;justify-content:center;gap:12px;padding:0 12px}
-  .pick{width:auto;flex:0 1 110px;min-height:84px}
+  .pick{width:auto;flex:0 1 110px;min-height:84px;font-size:14px}
+  #shoot{width:96px;height:96px}
   .pick i{width:40px;height:40px}
   #count span{width:min(70vw,340px);font-size:min(46vw,230px)}
   #still{padding:16px 16px 470px}
@@ -129,7 +130,7 @@ video.mirror{transform:translate(-50%,-50%) scaleX(-1)}
     <div class="btns"><button class="again" id="again">Take another</button></div>
   </div>
   <div id="msg"></div>
-  <div id="start"><div><h1>Photo Booth</h1><button id="go">Start</button><p>Hold the phone sideways so the whole group fits.</p><p class="ver">Version 9</p></div></div>
+  <div id="start"><div><h1>Photo Booth</h1><button id="go">Start</button><p>Hold the phone sideways so the whole group fits.</p><p class="ver">Version 10</p></div></div>
 </div>
 <script>
 {
@@ -173,8 +174,8 @@ function beep(freq,len){
   }catch(e){}
 }
 function grab(){
-  // 4:3 landscape crop from the middle of the camera frame
-  const w=cam.videoWidth,h=cam.videoHeight,cw=Math.min(w,h*4/3),ch=cw*3/4,c=document.createElement('canvas');c.width=cw;c.height=ch;
+  // 16:9 crop from the middle of the camera frame: full width, a little off the top and bottom
+  const w=cam.videoWidth,h=cam.videoHeight,cw=Math.min(w,h*16/9),ch=cw*9/16,c=document.createElement('canvas');c.width=cw;c.height=ch;
   const x=c.getContext('2d');if(facing==='user'){x.translate(cw,0);x.scale(-1,1)}
   x.drawImage(cam,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);return c;
 }
@@ -209,7 +210,7 @@ function setTheme(t){theme=t;document.querySelectorAll('.pick').forEach(b=>b.set
 document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 setTheme('candy');
 function strip(shots){
-  const T=THEMES[theme],P=900,PH=675,M=60,F=200,c=document.createElement('canvas');c.width=P+M*2;c.height=M+shots.length*(PH+M)+F-M;
+  const T=THEMES[theme],P=900,PH=506,M=60,F=200,c=document.createElement('canvas');c.width=P+M*2;c.height=M+shots.length*(PH+M)+F-M;
   const W=c.width,H=c.height,x=c.getContext('2d');T.bg(x,W,H);
   shots.forEach((s,i)=>{const y=M+i*(PH+M);x.fillStyle='#fff';x.fillRect(M-8,y-8,P+16,PH+16);x.drawImage(s,M,y,P,PH)});
   const y=H-F+20;
